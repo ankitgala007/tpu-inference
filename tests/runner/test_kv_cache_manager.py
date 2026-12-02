@@ -762,7 +762,7 @@ class TestKVCacheManager:
         max_group_len = max(len(g.layer_names) for g in groups)
         num_blocks = 8
         kv_cache_config = get_kv_cache_config_from_groups(
-            vllm_config, groups, num_blocks * max_group_len * padded_page)
+            vllm_config, groups, num_blocks)
         assert kv_cache_config.num_blocks == num_blocks
         reserved = max(t.size for t in kv_cache_config.kv_cache_tensors)
 
@@ -817,8 +817,7 @@ class TestKVCacheManager:
             self.runner.kv_cache_manager._hybrid_uniform_page_size_bytes
         num_blocks = 8
         kv_cache_config = get_kv_cache_config_from_groups(
-            vllm_config, groups,
-            num_blocks * max(len(g.layer_names) for g in groups) * padded_page)
+            vllm_config, groups, num_blocks)
 
         # Simulate the allocator using one byte more per page than the specs
         # report.
