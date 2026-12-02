@@ -65,6 +65,17 @@ P = PartitionSpec
 logger = init_logger(__name__)
 
 
+class _NoOpFp8Kernel:
+    """Stub kernel returned by the monkeypatched init_fp8_linear_kernel on TPU.
+
+    Upstream expects fp8_linear to expose input_quant_key(); returning None
+    from the monkeypatch would crash in expose_input_quant_key.
+    """
+
+    def input_quant_key(self):
+        return None
+
+
 # TODO: Use custom op with overriding weight loading class so we will have a better
 # and cleaner interface.
 def _free_torch_storage(tensor: Optional[torch.Tensor]) -> None:
@@ -164,7 +175,7 @@ class VllmFp8LinearMethod(
         # use_marlin was also changed to be determined via isinstance(self.fp8_linear, MarlinFP8ScaledMMLinearKernel).
         # We need to monkeypatch init_fp8_linear_kernel and explicitly set use_marlin = True
         # in order to bypass using native vLLM's vllm/vllm/model_executor/layers/quantization/utils/quant_utils.py:scaled_quantize.
-        vllm_fp8.init_fp8_linear_kernel = lambda *args, **kwargs: None
+        vllm_fp8.init_fp8_linear_kernel = lambda *args, **kwargs: _NoOpFp8Kernel()
         super().__init__(quant_config)
         self.use_marlin = True
 
