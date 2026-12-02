@@ -24,7 +24,8 @@ from jax.sharding import PartitionSpec
 from torchax.interop import torch_view
 from torchax.ops.mappings import j2t, t2j
 from vllm.config import ParallelConfig, set_current_vllm_config
-from vllm.distributed.parallel_state import (ensure_model_parallel_initialized,
+from vllm.distributed.parallel_state import (destroy_model_parallel,
+                                             ensure_model_parallel_initialized,
                                              init_distributed_environment)
 from vllm.engine.arg_utils import EngineArgs
 from vllm.forward_context import set_forward_context
@@ -224,6 +225,7 @@ def setup_environment():
             local_rank=0,
             distributed_init_method=f"file://{temp_file}",
             backend="gloo")
+        destroy_model_parallel()
         ensure_model_parallel_initialized(1, 1)
 
 
